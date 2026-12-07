@@ -1,6 +1,6 @@
 import { useState,useEffect } from 'react'
 import Login from "./Login.jsx"
-import Calender from "./Calender.jsx"
+import Lobby from "./Lobby.jsx"
 import './App.css'
 import{db}from './supabaseClient.js'
 
@@ -12,7 +12,7 @@ function App() {
       console.log(s.user.email);
     })
   },[]);
-  return session?<Calender session={session}/>:<Login/>;
+  return session?<Lobby session={session}/>:<Login/>;
 }
 
 export default App

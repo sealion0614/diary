@@ -3,7 +3,7 @@ import {db} from "./supabaseClient.js"
 import "./Calender.css"
 import Markdown from "react-markdown"
 
-function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries}){
+function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries,setSelectEntry,setPage}){
     const[deleteCheck,setDeleteCheck]=useState(null);
     const[checked,setChecked]=useState(false);
     async function handleDelete(id){
@@ -23,18 +23,21 @@ function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries}){
         <div key={entry.id} className="entry">
             <h2>{entry.title}</h2>
             <small>最後編輯時間：{new Date(entry.created_at).toLocaleString()}</small>
-            <div className="content">
+            <button onClick={()=>{setSelectEntry(entry);setPage("content");}}>展開文章</button>
+            {/* <div className="content">
                 <Markdown>{entry.content}</Markdown>
+            </div> */}
+            <div className="entry-btn">
+                <button onClick={()=>setDeleteCheck(entry)}>刪除</button>
+                <button onClick={()=>{
+                    setEdit(entry);
+                    setEditContent(entry.content);
+                    setEditTitle(entry.title);
+                    }}>編輯</button>
             </div>
-            <button onClick={()=>setDeleteCheck(entry)}>刪除</button>
-            <button onClick={()=>{
-                setEdit(entry);
-                setEditContent(entry.content);
-                setEditTitle(entry.title);
-            }}>編輯</button>
         </div>
         {deleteCheck&&
-        <div className="show-create-new">
+        <div className="show-comfirm">
             <label>
                 <input type="checkbox" checked={checked} onChange={(e)=>setChecked(e.target.checked)}/>
                 確定要刪除{deleteCheck.title}嗎?
@@ -46,3 +49,4 @@ function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries}){
     )
 }
 export default Entries;
+
