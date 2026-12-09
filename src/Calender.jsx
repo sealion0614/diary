@@ -5,8 +5,6 @@ import Entries from "./Entries.jsx"
 import EditEntry from "./EditEntry.jsx"
 import "./Calender.css"
 function Calender({setPage,page,setSelectEntry}){
-    const [editTitle,setEditTitle]=useState("");
-    const [editContent,setEditContent]=useState("");
     const [entries,setEntries]=useState([]);
     const [edit,setEdit]=useState(null);
     const [showCreateNew,setShowCreateNew]=useState(false);
@@ -29,10 +27,9 @@ function Calender({setPage,page,setSelectEntry}){
     <button onClick={()=>setPage("Lobby")}>回到大廳</button>
     <button onClick={()=>setShowCreateNew(true)}>建立文章</button>
     {showCreateNew&&<NewEntry loadEntries={loadEntries} setShowCreateNew={setShowCreateNew}/>}
-    {(edit!=null)&&
-    <EditEntry loadEntries={loadEntries} setEdit={setEdit} setEditTitle={setEditTitle} editTitle={editTitle} setEditContent={setEditContent} editContent={editContent} id={edit.id}/>}
+    
     {entries.map((entry)=>(
-        <Entries key={entry.id} entry={entry} loadEntries={loadEntries} setEdit={setEdit} setEditTitle={setEditTitle} setEditContent={setEditContent} setPage={setPage} page={page} setSelectEntry={setSelectEntry}/>
+        <Entries key={entry.id} entry={entry} loadEntries={loadEntries} setPage={setPage} page={page} setSelectEntry={setSelectEntry}/>
     ))}
     </>
     )

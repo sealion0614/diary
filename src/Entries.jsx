@@ -24,16 +24,9 @@ function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries,setSelec
             <h2>{entry.title}</h2>
             <small>最後編輯時間：{new Date(entry.created_at).toLocaleString()}</small>
             <button onClick={()=>{setSelectEntry(entry);setPage("content");}}>展開文章</button>
-            {/* <div className="content">
-                <Markdown>{entry.content}</Markdown>
-            </div> */}
+
             <div className="entry-btn">
                 <button onClick={()=>setDeleteCheck(entry)}>刪除</button>
-                <button onClick={()=>{
-                    setEdit(entry);
-                    setEditContent(entry.content);
-                    setEditTitle(entry.title);
-                    }}>編輯</button>
             </div>
         </div>
         {deleteCheck&&

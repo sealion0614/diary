@@ -12,10 +12,10 @@ function Lobby({session}){
         }
     }
     if(page=="studio"){
-        return<Calender setPage={setPage} page={page} setSelectEntry={setSelectEntry}/>
+        return<Calender setPage={setPage} page={page} setSelectEntry={setSelectEntry} />
     }
     else if(page=="content"){
-        return<Content setPage={setPage} page={page} selectEntry={selectEntry}/>
+        return<Content setPage={setPage} page={page} selectEntry={selectEntry} setSelectEntry={setSelectEntry}/>
     }
     else{
         return(
