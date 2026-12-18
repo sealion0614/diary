@@ -1,10 +1,13 @@
 import{db}from './supabaseClient.js'
 import {useState,useEffect} from "react"
-import Calender from './Calender.jsx'
+import Studio from './Studio.jsx'
 import Content from "./Content.jsx"
 function Lobby({session}){
     const[page,setPage]=useState("");
     const[selectEntry,setSelectEntry]=useState("");
+    const [entries,setEntries]=useState([]);
+    const [edit,setEdit]=useState(null);
+    const [showCreateNew,setShowCreateNew]=useState(false);
     async function handleSignOut(){
         const {error}=await db.auth.signOut();
         if(error){
@@ -12,10 +15,24 @@ function Lobby({session}){
         }
     }
     if(page=="studio"){
-        return<Calender setPage={setPage} page={page} setSelectEntry={setSelectEntry} />
+        return<Studio 
+        setPage={setPage} 
+        page={page} 
+        setSelectEntry={setSelectEntry}
+        entries={entries}
+        setEntries={setEntries}
+        edit={edit}
+        setEdit={setEdit}
+        showCreateNew={showCreateNew}
+        setShowCreateNew={setShowCreateNew}
+         />
     }
     else if(page=="content"){
-        return<Content setPage={setPage} page={page} selectEntry={selectEntry} setSelectEntry={setSelectEntry}/>
+        return<Content 
+        setPage={setPage} 
+        page={page} 
+        selectEntry={selectEntry} 
+        setSelectEntry={setSelectEntry}/>
     }
     else{
         return(

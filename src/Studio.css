@@ -7,6 +7,9 @@
     background-color: oklch(97.275% 0.03798 174.166);
 
 }
+.not-editing{
+    background-color: bisque;
+}
 .entry-btn{
     display:flex;
     flex-direction: row;

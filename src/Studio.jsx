@@ -2,12 +2,8 @@ import{db}from './supabaseClient.js'
 import {useState,useEffect} from "react"
 import NewEntry from "./NewEntry.jsx"
 import Entries from "./Entries.jsx"
-import EditEntry from "./EditEntry.jsx"
-import "./Calender.css"
-function Calender({setPage,page,setSelectEntry}){
-    const [entries,setEntries]=useState([]);
-    const [edit,setEdit]=useState(null);
-    const [showCreateNew,setShowCreateNew]=useState(false);
+import "./Studio.css"
+function Studio({setPage,page,setSelectEntry,entries,setEntries,edit,setEdit,showCreateNew,setShowCreateNew}){
 
     async function loadEntries(){
         const{data,error}=await db.from("userInfo").select("*").order("created_at",{ascending:false});
@@ -34,4 +30,4 @@ function Calender({setPage,page,setSelectEntry}){
     </>
     )
 }
-export default Calender;
+export default Studio;

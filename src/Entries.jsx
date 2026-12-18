@@ -1,7 +1,6 @@
 import {useState}from "react"
 import {db} from "./supabaseClient.js"
-import "./Calender.css"
-import Markdown from "react-markdown"
+import "./Studio.css"
 
 function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries,setSelectEntry,setPage}){
     const[deleteCheck,setDeleteCheck]=useState(null);

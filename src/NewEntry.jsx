@@ -1,6 +1,6 @@
 import {useState}from "react"
 import {db} from "./supabaseClient.js"
-import "./Calender.css"
+import "./Studio.css"
 
 function NewEntry({setShowCreateNew,loadEntries}){
     const [content,setContent]=useState("");
