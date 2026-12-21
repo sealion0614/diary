@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import {db} from "./supabaseClient.js"
 import "./Studio.css"
 import Markdown from "react-markdown"
@@ -6,7 +6,8 @@ function Content({setPage,page,selectEntry,setSelectEntry}){
     const [editTitle,setEditTitle]=useState("");
     const [editContent,setEditContent]=useState("");
     const [editing,setEditing]=useState(false);
-    const [labels,setLabels]=useState([]); 
+    const [tagInput,setTagInput]=useState("");
+    const [inputList,setInputList]=useState([]);
     async function handleSave(id){
         const{data,error}=await db.from("userInfo").update({title:editTitle,content:editContent,created_at:new Date().toISOString()}).eq("id",id).select();
         if(error){
@@ -19,6 +20,9 @@ function Content({setPage,page,selectEntry,setSelectEntry}){
             setEditing(false);
         }
     }
+    useEffect(()=>{
+        console.log(inputList);
+    },[inputList])
     return(<>
     <button onClick={()=>{setPage("studio");loadEntries()}}>返回</button>
         
@@ -44,6 +48,23 @@ function Content({setPage,page,selectEntry,setSelectEntry}){
                 setEditTitle(selectEntry.title);
                 setEditContent(selectEntry.content);
             }}>{editing?"取消編輯":"編輯"}</button>
+            <input onKeyDown={(e)=>{if(e.key=="Enter"){
+                const newInput=e.target.value;
+                if(!inputList.includes(newInput)&&newInput!=""){
+                    setInputList((prev)=>[...prev,newInput]);
+                }
+                e.target.value="";
+            }}}/>
+            <div>
+                {inputList.map((e)=>{
+                    return<div key={e}>
+                        <p>{e}</p>
+                        <button onClick={()=>{
+                            setInputList((prev)=>{return prev.filter((i)=>i!=e)})
+                        }}>x</button>
+                    </div>
+                })}
+            </div>
         </div>
     </>)
 }
