@@ -14,6 +14,16 @@ function Lobby({session}){
             alert("登出失敗");
         }
     }
+    async function loadEntries(){
+        const{data,error}=await db.from("userInfo").select("*").order("created_at",{ascending:false});
+        if(error){
+            alert("讀取失敗");
+        }
+        else{
+            setEntries(data);
+            console.log(data);
+        }
+    }
     if(page=="studio"){
         return<Studio 
         setPage={setPage} 
@@ -25,6 +35,7 @@ function Lobby({session}){
         setEdit={setEdit}
         showCreateNew={showCreateNew}
         setShowCreateNew={setShowCreateNew}
+        loadEntries={loadEntries}
          />
     }
     else if(page=="content"){
@@ -32,7 +43,8 @@ function Lobby({session}){
         setPage={setPage} 
         page={page} 
         selectEntry={selectEntry} 
-        setSelectEntry={setSelectEntry}/>
+        setSelectEntry={setSelectEntry}
+        loadEntries={loadEntries}/>
     }
     else{
         return(

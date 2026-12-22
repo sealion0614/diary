@@ -2,12 +2,11 @@ import { useState,useEffect } from "react";
 import {db} from "./supabaseClient.js"
 import "./Studio.css"
 import Markdown from "react-markdown"
-function Content({setPage,page,selectEntry,setSelectEntry}){
+function Content({setPage,page,selectEntry,setSelectEntry,loadEntries}){
     const [editTitle,setEditTitle]=useState("");
     const [editContent,setEditContent]=useState("");
     const [editing,setEditing]=useState(false);
-    const [tagInput,setTagInput]=useState("");
-    const [inputList,setInputList]=useState([]);
+    const [labelList,setLabelList]=useState([]);
     async function handleSave(id){
         const{data,error}=await db.from("userInfo").update({title:editTitle,content:editContent,created_at:new Date().toISOString()}).eq("id",id).select();
         if(error){
@@ -20,9 +19,21 @@ function Content({setPage,page,selectEntry,setSelectEntry}){
             setEditing(false);
         }
     }
+    async function saveTags(newTags){
+        const{data,error}=await db.from("userInfo")
+        .update({tags:newTags})
+        .eq("id",selectEntry.id)
+        .select();
+        if(error||data.length==0){
+            alert("標籤儲存失敗");
+        }
+        else{
+            setSelectEntry(data[0]);
+        }
+    }
     useEffect(()=>{
-        console.log(inputList);
-    },[inputList])
+        console.log(selectEntry.tags);
+    },[selectEntry.tags])
     return(<>
     <button onClick={()=>{setPage("studio");loadEntries()}}>返回</button>
         
@@ -34,13 +45,22 @@ function Content({setPage,page,selectEntry,setSelectEntry}){
                 <Markdown>{selectEntry.content}</Markdown>
             </div>
         </div>}
-
+            
         {(editing==true)&&<div>
             <input onChange={(e)=>setEditTitle(e.target.value)} value={editTitle}></input>
             <textarea onChange={(e)=>setEditContent(e.target.value)}value={editContent}></textarea>
             <button onClick={()=>handleSave(selectEntry.id)}>儲存編輯</button>
             </div>}
-        
+        <div>
+                {selectEntry.tags.map((e)=>{
+                    return<div key={e}>
+                        <p>{e}</p>
+                        <button onClick={()=>{
+                            saveTags(selectEntry.tags.filter((i)=>i!=e));
+                        }}>x</button>
+                    </div>
+                })}
+            </div>
         <div className="entry-btn">
             <button onClick={()=>setDeleteCheck(selectEntry)}>刪除</button>
             <button onClick={()=>{
@@ -49,22 +69,12 @@ function Content({setPage,page,selectEntry,setSelectEntry}){
                 setEditContent(selectEntry.content);
             }}>{editing?"取消編輯":"編輯"}</button>
             <input onKeyDown={(e)=>{if(e.key=="Enter"){
-                const newInput=e.target.value;
-                if(!inputList.includes(newInput)&&newInput!=""){
-                    setInputList((prev)=>[...prev,newInput]);
+                const newLabel=e.target.value;
+                if(!labelList.includes(newLabel)&&newLabel!=""){
+                    saveTags([...selectEntry.tags,newLabel]);
                 }
                 e.target.value="";
             }}}/>
-            <div>
-                {inputList.map((e)=>{
-                    return<div key={e}>
-                        <p>{e}</p>
-                        <button onClick={()=>{
-                            setInputList((prev)=>{return prev.filter((i)=>i!=e)})
-                        }}>x</button>
-                    </div>
-                })}
-            </div>
         </div>
     </>)
 }

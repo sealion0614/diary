@@ -3,18 +3,8 @@ import {useState,useEffect} from "react"
 import NewEntry from "./NewEntry.jsx"
 import Entries from "./Entries.jsx"
 import "./Studio.css"
-function Studio({setPage,page,setSelectEntry,entries,setEntries,edit,setEdit,showCreateNew,setShowCreateNew}){
+function Studio({setPage,page,setSelectEntry,entries,setEntries,edit,setEdit,showCreateNew,setShowCreateNew,loadEntries}){
 
-    async function loadEntries(){
-        const{data,error}=await db.from("userInfo").select("*").order("created_at",{ascending:false});
-        if(error){
-            alert("讀取失敗");
-        }
-        else{
-            setEntries(data);
-            console.log(data);
-        }
-    }
     useEffect(()=>{
         loadEntries();
     },[]);
