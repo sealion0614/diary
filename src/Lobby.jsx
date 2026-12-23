@@ -8,6 +8,7 @@ function Lobby({session}){
     const [entries,setEntries]=useState([]);
     const [edit,setEdit]=useState(null);
     const [showCreateNew,setShowCreateNew]=useState(false);
+    const [labelList,setLabelList]=useState([]);
     async function handleSignOut(){
         const {error}=await db.auth.signOut();
         if(error){
@@ -21,6 +22,7 @@ function Lobby({session}){
         }
         else{
             setEntries(data);
+            setLabelList([...new Set(entries.flatMap((entry)=>entry.tags))])
             console.log(data);
         }
     }
@@ -44,7 +46,10 @@ function Lobby({session}){
         page={page} 
         selectEntry={selectEntry} 
         setSelectEntry={setSelectEntry}
-        loadEntries={loadEntries}/>
+        loadEntries={loadEntries}
+        labelList={labelList}
+        setLabelList={setLabelList}
+        entries={entries}/>
     }
     else{
         return(

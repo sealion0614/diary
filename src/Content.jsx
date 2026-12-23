@@ -2,11 +2,10 @@ import { useState,useEffect } from "react";
 import {db} from "./supabaseClient.js"
 import "./Studio.css"
 import Markdown from "react-markdown"
-function Content({setPage,page,selectEntry,setSelectEntry,loadEntries}){
+function Content({setPage,page,selectEntry,setSelectEntry,loadEntries,labelList,setLabelList,entries}){
     const [editTitle,setEditTitle]=useState("");
     const [editContent,setEditContent]=useState("");
     const [editing,setEditing]=useState(false);
-    const [labelList,setLabelList]=useState([]);
     async function handleSave(id){
         const{data,error}=await db.from("userInfo").update({title:editTitle,content:editContent,created_at:new Date().toISOString()}).eq("id",id).select();
         if(error){
@@ -20,6 +19,7 @@ function Content({setPage,page,selectEntry,setSelectEntry,loadEntries}){
         }
     }
     async function saveTags(newTags){
+        setLabelList([...new Set(entries.flatMap((entry)=>entry.tags))])
         const{data,error}=await db.from("userInfo")
         .update({tags:newTags})
         .eq("id",selectEntry.id)
@@ -68,13 +68,20 @@ function Content({setPage,page,selectEntry,setSelectEntry,loadEntries}){
                 setEditTitle(selectEntry.title);
                 setEditContent(selectEntry.content);
             }}>{editing?"取消編輯":"編輯"}</button>
-            <input onKeyDown={(e)=>{if(e.key=="Enter"){
+            <input list="label-options" onKeyDown={(e)=>{if(e.key=="Enter"){
                 const newLabel=e.target.value;
-                if(!labelList.includes(newLabel)&&newLabel!=""){
+                if(!selectEntry.tags.includes(newLabel)&&newLabel!=""){
                     saveTags([...selectEntry.tags,newLabel]);
                 }
                 e.target.value="";
             }}}/>
+            <datalist id="label-options">
+                {
+                    labelList.filter((e)=>!selectEntry.tags.includes(e)).map((i)=>{
+                        return <option value={i}></option>
+                    })
+                }
+            </datalist>
         </div>
     </>)
 }
