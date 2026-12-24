@@ -9,22 +9,39 @@ function Lobby({session}){
     const [edit,setEdit]=useState(null);
     const [showCreateNew,setShowCreateNew]=useState(false);
     const [labelList,setLabelList]=useState([]);
+    const [loading,setLoading]=useState("false");
+    const [havingLabel,setHavingLabel]=useState(false);
     async function handleSignOut(){
         const {error}=await db.auth.signOut();
         if(error){
             alert("登出失敗");
         }
     }
-    async function loadEntries(){
-        const{data,error}=await db.from("userInfo").select("*").order("created_at",{ascending:false});
+    async function loadEntries(lb){
+        setLoading(true);
+        let query=db.from("userInfo").select("*").order("created_at",{ascending:false});
+        if(lb){
+            query=query.contains("tags",[lb]);
+        }
+        const{data,error}=await query;
         if(error){
             alert("讀取失敗");
         }
         else{
+            if(data.length==0){
+                setHavingLabel(false);
+                console.log("沒有帶此標籤的文章");
+            }
+            else if(data.length>0){
+                setHavingLabel(true);
+            }
             setEntries(data);
-            setLabelList([...new Set(entries.flatMap((entry)=>entry.tags))])
+            if(!lb){
+                setLabelList([...new Set(data.flatMap((entry)=>entry.tags))])
+            }
             console.log(data);
         }
+        setLoading(false);
     }
     if(page=="studio"){
         return<Studio 
@@ -38,6 +55,9 @@ function Lobby({session}){
         showCreateNew={showCreateNew}
         setShowCreateNew={setShowCreateNew}
         loadEntries={loadEntries}
+        loading={loading}
+        labelList={labelList}
+        havingLabel={havingLabel}
          />
     }
     else if(page=="content"){
