@@ -7,6 +7,11 @@
     background-color: oklch(97.275% 0.03798 174.166);
 
 }
+.entry .label{
+    display:flex;
+    flex-direction: row;
+    margin:3px;
+}
 .not-editing{
     background-color: bisque;
 }

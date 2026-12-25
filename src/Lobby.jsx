@@ -6,6 +6,7 @@ function Lobby({session}){
     const[page,setPage]=useState("");
     const[selectEntry,setSelectEntry]=useState("");
     const [entries,setEntries]=useState([]);
+    const [allEntries,setAllEntries]=useState([]);
     const [edit,setEdit]=useState(null);
     const [showCreateNew,setShowCreateNew]=useState(false);
     const [labelList,setLabelList]=useState([]);
@@ -17,28 +18,42 @@ function Lobby({session}){
             alert("登出失敗");
         }
     }
-    async function loadEntries(lb){
+    async function saveTags(newTags,entry){
+            setLabelList([...new Set(entries.flatMap((entry)=>entry.tags))])
+            const{data,error}=await db.from("userInfo")
+            .update({tags:newTags})
+            .eq("id",entry.id)
+            .select();
+            if(error||data.length==0){
+                alert("標籤儲存失敗");
+            }
+            else{
+                setSelectEntry(data[0]);
+                const replace=(list)=>list.map((e)=>{
+                    if(e.id==data[0].id){
+                        return data[0];
+                    }
+                    else{
+                        return e;
+                    }
+                })
+                setEntries(replace(entries));
+                setAllEntries(replace(allEntries));
+                setLabelList([...new Set(replace(allEntries).flatMap((entry)=>entry.tags))])
+            }
+        }
+    async function loadEntries(){
         setLoading(true);
         let query=db.from("userInfo").select("*").order("created_at",{ascending:false});
-        if(lb){
-            query=query.contains("tags",[lb]);
-        }
         const{data,error}=await query;
+
         if(error){
             alert("讀取失敗");
         }
         else{
-            if(data.length==0){
-                setHavingLabel(false);
-                console.log("沒有帶此標籤的文章");
-            }
-            else if(data.length>0){
-                setHavingLabel(true);
-            }
+            setAllEntries(data);
             setEntries(data);
-            if(!lb){
-                setLabelList([...new Set(data.flatMap((entry)=>entry.tags))])
-            }
+            setLabelList([...new Set(data.flatMap((entry)=>entry.tags))])
             console.log(data);
         }
         setLoading(false);
@@ -58,6 +73,8 @@ function Lobby({session}){
         loading={loading}
         labelList={labelList}
         havingLabel={havingLabel}
+        allEntries={allEntries}
+        saveTags={saveTags}
          />
     }
     else if(page=="content"){
@@ -69,7 +86,8 @@ function Lobby({session}){
         loadEntries={loadEntries}
         labelList={labelList}
         setLabelList={setLabelList}
-        entries={entries}/>
+        entries={entries}
+        saveTags={saveTags}/>
     }
     else{
         return(

@@ -2,7 +2,7 @@ import { useState,useEffect } from "react";
 import {db} from "./supabaseClient.js"
 import "./Studio.css"
 import Markdown from "react-markdown"
-function Content({setPage,page,selectEntry,setSelectEntry,loadEntries,labelList,setLabelList,entries}){
+function Content({setPage,page,selectEntry,setSelectEntry,loadEntries,labelList,setLabelList,entries,saveTags}){
     const [editTitle,setEditTitle]=useState("");
     const [editContent,setEditContent]=useState("");
     const [editing,setEditing]=useState(false);
@@ -16,19 +16,6 @@ function Content({setPage,page,selectEntry,setSelectEntry,loadEntries,labelList,
             alert("編輯成功");
             setSelectEntry(data[0]);
             setEditing(false);
-        }
-    }
-    async function saveTags(newTags){
-        setLabelList([...new Set(entries.flatMap((entry)=>entry.tags))])
-        const{data,error}=await db.from("userInfo")
-        .update({tags:newTags})
-        .eq("id",selectEntry.id)
-        .select();
-        if(error||data.length==0){
-            alert("標籤儲存失敗");
-        }
-        else{
-            setSelectEntry(data[0]);
         }
     }
     useEffect(()=>{
@@ -56,7 +43,7 @@ function Content({setPage,page,selectEntry,setSelectEntry,loadEntries,labelList,
                     return<div key={e}>
                         <p>{e}</p>
                         <button onClick={()=>{
-                            saveTags(selectEntry.tags.filter((i)=>i!=e));
+                            saveTags(selectEntry.tags.filter((i)=>i!=e),selectEntry);
                         }}>x</button>
                     </div>
                 })}
@@ -71,14 +58,14 @@ function Content({setPage,page,selectEntry,setSelectEntry,loadEntries,labelList,
             <input list="label-options" onKeyDown={(e)=>{if(e.key=="Enter"){
                 const newLabel=e.target.value;
                 if(!selectEntry.tags.includes(newLabel)&&newLabel!=""){
-                    saveTags([...selectEntry.tags,newLabel]);
+                    saveTags([...selectEntry.tags,newLabel],selectEntry);
                 }
                 e.target.value="";
             }}}/>
             <datalist id="label-options">
                 {
                     labelList.filter((e)=>!selectEntry.tags.includes(e)).map((i)=>{
-                        return <option value={i}></option>
+                        return <option key={i}value={i}></option>
                     })
                 }
             </datalist>

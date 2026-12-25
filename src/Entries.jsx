@@ -2,7 +2,7 @@ import {useState}from "react"
 import {db} from "./supabaseClient.js"
 import "./Studio.css"
 
-function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries,setSelectEntry,setPage}){
+function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries,setSelectEntry,setPage,labelList,saveTags}){
     const[deleteCheck,setDeleteCheck]=useState(null);
     const[checked,setChecked]=useState(false);
     async function handleDelete(id){
@@ -22,6 +22,17 @@ function Entries({entry,setEdit,setEditTitle,setEditContent,loadEntries,setSelec
         <div key={entry.id} className="entry">
             <h2>{entry.title}</h2>
             <small>最後編輯時間：{new Date(entry.created_at).toLocaleString()}</small>
+            <div  className="label" >
+                {entry.tags.map((e)=>{
+                return <div key={e}>
+                    <p style={{display:"inline"}}>{e}</p>
+                    <button onClick={()=>{
+                        saveTags(entry.tags.filter((i)=>i!=e),entry)
+                        console.log(entry.tags)
+                    }}>x</button>
+                </div>
+            })}
+            </div>
             <button onClick={()=>{setSelectEntry(entry);setPage("content");}}>展開文章</button>
 
             <div className="entry-btn">
